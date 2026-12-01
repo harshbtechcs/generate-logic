@@ -15,6 +15,38 @@ import { getLeaderboard } from "@/lib/leaderboard";
 import { dailyQuestion } from "@/lib/daily";
 import { istDayKey } from "@/lib/ist";
 import { techBySlug } from "@/lib/data";
+import type { Metadata } from "next";
+import { site } from "@/lib/site";
+
+// Homepage: brand name first, so a search for "Generate Logic" matches clearly.
+export const metadata: Metadata = {
+  title: { absolute: "Generate Logic — Learn Cloud & DevOps (Docker, Kubernetes, Terraform, AWS)" },
+  description:
+    "Generate Logic by Harsh Yadav: free Cloud & DevOps learning — Docker, Kubernetes, Terraform, Ansible, Jenkins, AWS, Azure and GCP — with YouTube playlists, quizzes, a daily challenge and a browser terminal.",
+  alternates: { canonical: "/" },
+};
+
+/** Tells Google the site's name and that the YouTube channel belongs to it. */
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Generate Logic",
+    alternateName: ["GenerateLogic", "generatelogic.in", "Generate Logic DevOps"],
+    url: site.url,
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Generate Logic",
+    url: site.url,
+    logo: `${site.url.replace(/\/$/, "")}/logo-full.png`,
+    email: site.email,
+    founder: { "@type": "Person", name: "Harsh Yadav" },
+    sameAs: [site.youtube],
+    description: "Cloud and DevOps learning platform and YouTube channel by Harsh Yadav.",
+  },
+];
 
 // Rebuilt at most every 15 minutes (new playlists, today's question, weekly top 3).
 export const revalidate = 900;
@@ -38,6 +70,7 @@ export default async function HomePage() {
   const [playlists, practice] = await Promise.all([getChannelPlaylists(), practiceData()]);
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Hero />
       <ToolShowcase counts={SHOWCASE_COUNTS} />
       <Technologies />
